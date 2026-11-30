@@ -1,0 +1,21 @@
+# Python tools installed by the launcher (big, rebuilt automatically)
+.venv/
+__pycache__/
+*.pyc
+
+# Your private settings (API keys for Gemini / YouTube live here)
+settings.json
+
+# Your videos and finished clips (too big for GitHub, and other creators' footage)
+inbox/*
+!inbox/PUT_VIDEOS_HERE.txt
+jobs/*
+!jobs/README.txt
+
+# Your personal office layout from Build mode (remove this line if you want to share it)
+layout.json
+layout.json.bak
+
+# System junk
+Thumbs.db
+.DS_Store
