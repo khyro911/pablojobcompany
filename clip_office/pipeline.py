@@ -66,12 +66,23 @@ def load_settings():
 def save_settings(new):
     s = load_settings()
     s.update({k: v for k, v in new.items() if k in DEFAULT_SETTINGS})
-    for k in ("clips", "min_len", "max_len"):
-        s[k] = int(s[k])
-    s["freeze_seconds"] = float(s["freeze_seconds"])
+    for k, lo, hi in (("clips", 1, 12), ("min_len", 5, 120), ("max_len", 10, 180)):
+        try:
+            s[k] = max(lo, min(hi, int(float(s[k]))))
+        except (TypeError, ValueError):
+            s[k] = DEFAULT_SETTINGS[k]
+    if s["max_len"] <= s["min_len"]:
+        s["max_len"] = s["min_len"] + 10
+    try:
+        s["freeze_seconds"] = max(0.0, min(3.0, float(s["freeze_seconds"])))
+    except (TypeError, ValueError):
+        s["freeze_seconds"] = DEFAULT_SETTINGS["freeze_seconds"]
     for k in ("fx_enabled", "title_prefix_credit", "youtube_research"):
         if isinstance(s[k], str):
             s[k] = s[k].lower() in ("1", "true", "yes", "on")
+    for k in ("gemini_api_key", "youtube_api_key", "credit_handle", "brand_handle", "hashtags"):
+        if isinstance(s.get(k), str):
+            s[k] = s[k].strip()
     json.dump(s, open(SETTINGS_PATH, "w", encoding="utf-8"), indent=2)
     return s
 
@@ -145,6 +156,7 @@ class Office:
                 self.run_job(job)
             except Exception as e:
                 job["status"] = "error"; job["error"] = str(e)
+                import logging; logging.getLogger("pablo").error("job %s failed\n%s", job.get("id"), traceback.format_exc())
                 self.say("manager", "Job failed: " + str(e)[:300], status="error", task="Job failed")
                 traceback.print_exc()
             finally:
@@ -445,7 +457,11 @@ class Office:
             from faster_whisper import WhisperModel
             wav = os.path.join(jdir, "audio16k.wav")
             media.extract_audio_16k(job["video"], wav)
-            model = WhisperModel(S["whisper_model"], device="cpu", compute_type="int8")
+            try:
+                model = WhisperModel(S["whisper_model"], device="cpu", compute_type="int8")
+            except Exception as e:
+                raise RuntimeError(f"Couldn't load the speech model '{S['whisper_model']}'. The first job downloads it (about 150 MB for base.en) "
+                                   f"from huggingface.co, so check your internet, or pick a smaller model in Settings. Details: {str(e)[:160]}")
             # feed raw samples (decoded by our own ffmpeg) so faster-whisper never needs PyAV,
             # whose newer versions break faster-whisper's own decoder ("metadata_errors")
             segs, _ = model.transcribe(load_wav16k(wav), word_timestamps=True, vad_filter=True, beam_size=1)
@@ -683,6 +699,13 @@ def list_jobs():
         if os.path.exists(p):
             try:
                 j = json.load(open(p, encoding="utf-8"))
+                for c in j.get("clips", []):  # older jobs had no thumbnails: make them once
+                    if c.get("file") and not c.get("thumb"):
+                        th = c["file"].replace(".mp4", "_thumb.jpg"); tp = os.path.join(JOBS, d, th)
+                        if not os.path.exists(tp) and os.path.exists(os.path.join(JOBS, d, c["file"])):
+                            try: media.snapshot(os.path.join(JOBS, d, c["file"]), 1.5, tp, 360)
+                            except Exception: pass
+                        if os.path.exists(tp): c["thumb"] = th
                 out.append({"id": j["id"], "video": os.path.basename(j["video"]), "status": j.get("status"),
                             "clips": [{k: c.get(k) for k in ("rank", "name", "file", "duration", "qa", "copy", "error", "why", "commentary", "thumb", "seo", "virality")}
                                       for c in j.get("clips", [])]})

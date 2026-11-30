@@ -19,3 +19,4 @@ layout.json.bak
 # System junk
 Thumbs.db
 .DS_Store
+logs/

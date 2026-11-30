@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+*.glb binary
+*.png binary
+*.ttf binary

@@ -52,7 +52,8 @@ function renderCatalog() {
   $('buildCats').innerHTML = CATS.map(c => `<button class="${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('');
   document.querySelectorAll('#buildCats button').forEach(b => b.onclick = () => { cat = b.dataset.cat; renderCatalog(); });
   const items = Object.entries(CATALOG).filter(([, d]) => d.cat === cat);
-  $('buildItems').innerHTML = items.map(([k, d]) => `<div class="cardi" data-type="${k}" title="${d.label}"><img src="/static/models/thumbs/${d.thumb || (d.model || '').split('/').pop()}.png" onerror="this.style.visibility='hidden'"><span>${d.label}</span></div>`).join('');
+  const EMO = { Staff: '🧑‍💼', Seating: '🪑', Tables: '🟫', Storage: '🗄️', Decor: '🖼️', Plants: '🪴', Lights: '💡', Electronics: '📺', Kitchen: '☕', Special: '⭐' };
+  $('buildItems').innerHTML = items.map(([k, d]) => `<div class="cardi" data-type="${k}" title="${d.label}"><img src="/static/models/thumbs/${d.thumb || (d.model || '').split('/').pop()}.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'emo',textContent:'${EMO[d.cat] || '📦'}'}))"><span>${d.label}</span></div>`).join('');
   document.querySelectorAll('#buildItems .cardi').forEach(el => el.onclick = () => startPlace(el.dataset.type));
 }
 

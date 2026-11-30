@@ -38,4 +38,7 @@ if errorlevel 1 (
 )
 
 ".venv\Scripts\python.exe" -m clip_office.server
+echo.
+echo  The office has stopped. If there is error text above, copy it and send it to Claude.
+echo  (Errors are also saved in the logs folder.)
 pause

@@ -32,7 +32,9 @@ async function prepare(clip) {
     const r = await fetch('/api/screen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job: clip.job, rank: clip.rank }) });
     if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
     result = await r.json();
-  } catch (e) { $('thStage').innerHTML = `<div class="hint" style="color:#ff6b6b">Screening failed: ${esc(e.message)}</div>`; cleanup(); return; }
+  } catch (e) {
+    const msg = /fetch|network/i.test(e.message) ? 'The office server stopped answering (the black START window was closed or crashed). Start it again with START PABLO JOB COMPANY.bat, then press the clip again.' : e.message;
+    $('thStage').innerHTML = `<div class="formerr">Screening failed: ${esc(msg)}</div>`; cleanup(); return; }
   $('thStage').innerHTML = `<div class="row" style="gap:12px;align-items:center"><button class="primary" id="thGo">▶ Start the screening</button>
     <span class="hint">The test audience is ready. Sound on 🔊</span></div>`;
   $('thGo').onclick = () => start(clip);

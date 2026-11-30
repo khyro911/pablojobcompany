@@ -79,6 +79,15 @@ To close the office, close the black window (or press Ctrl+C in it).
 - **Speech model**: `small.en` is more accurate than `base.en` but about 3× slower.
 - **Clips per video / Min / Max length**.
 
+## Troubleshooting
+
+- **A red bar says "Can't reach the office server"**: the black START window was closed or crashed. Double-click **START PABLO JOB COMPANY.bat** again and keep that window open; the page reconnects by itself.
+- **Nothing happens when you click Settings / Show frame / the theater**: same cause. The page needs the black window running.
+- **"Port 8765 is already used"**: an older office window is still open. Close it, or just use the new address the window prints.
+- **A red message box at the bottom right**: that's an error the page caught. Send a screenshot of it.
+- **Errors are saved** in the `logs/server.log` file inside the folder. Send that file if something breaks.
+- **Speech model download fails** on the first job: check your internet (it downloads about 150 MB once), or pick `tiny.en` in Settings.
+
 ## Tips
 
 - If a saved transcript sits next to the video as `<video name>.transcript.jsonl`, Tess reuses it and skips transcription.
